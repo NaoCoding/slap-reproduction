@@ -5,22 +5,78 @@ measurements. The research context is [SLAP: Data Speculation Attacks via Load A
 (IEEE Symposium on Security and Privacy, 2025). The benchmarks measure ordinary
 workload performance and cannot establish LAP activity or vulnerability absence.
 
-Run from the repository root with Python 3.11 or newer.
+## 1. Collect a session on each MacBook
+
+On each MacBook, open a terminal in the repository root and run the same command
+with Python 3.11 or newer.
+
+```sh
+python -m evaluation.run_benchmarks result --repeats 30
+```
+
+The command creates `result/` with `metadata.json` and `raw.csv`. Send the entire
+directory to Member C, even if some attempts failed. Keep
+`.device-id` on the original device so later sessions reuse its anonymous ID.
+Use a new output directory when recording another session.
+
+## 2. Assemble the three sessions on the analysis computer
+
+Copy each `result/` directory into `results/` under Member C's repository root,
+renaming the copies to `device-a/`, `device-b/`, and `device-c/`.
+The following commands take **session directories** as inputs. Each directory
+must contain both files.
+
+```text
+results/
+  device-a/
+    metadata.json
+    raw.csv
+  device-b/
+    metadata.json
+    raw.csv
+  device-c/
+    metadata.json
+    raw.csv
+```
+
+From the repository root on the analysis computer, install the dependencies.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m evaluation.run_benchmarks results/device-a --repeats 30
 ```
 
-Each teammate uses a distinct directory name and shares the complete session
-directory, containing both metadata.json and raw.csv. Keep the local .device-id
-file on the device to reuse its anonymous ID across sessions. On the analysis
-machine, assemble the directories under results and run the following commands.
+## 3. Validate the input sessions
+
+Run this command first. It prints the number of sessions, attempts, and failed
+attempts. If it reports a validation error, check the indicated session before
+continuing. Recorded benchmark failures can still be valid data.
 
 ```sh
 python -m evaluation.validate_results results/device-a results/device-b results/device-c
+```
+
+## 4. Write the summary CSV
+
+This reads the three session directories and creates `results/summary.csv`,
+with one row per benchmark and session. The row includes attempt and failure
+counts, along with statistics calculated from successful attempts.
+
+```sh
 python -m evaluation.analyze results/device-a results/device-b results/device-c --output results/summary.csv
+```
+
+## 5. Generate the comparison figures
+
+This reads the same session directories and creates PNG and SVG figures in
+`results/figures/`. For a repeat export, give either command a new output path.
+
+```sh
 python -m evaluation.plot results/device-a results/device-b results/device-c --output results/figures
+```
+
+## Run the tests
+
+```sh
 python -m pytest
 ```
 
