@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 .device-id
+/results/
 /result/
 
 *.DS_Store*
