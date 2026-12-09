@@ -1,0 +1,16 @@
+{
+  "device_id": "d42f7473281b42a989cb08aeadeccf09",
+  "session_id": "5d428334197b464dbe4d270044bc647d",
+  "source": "measured",
+  "os": "Darwin",
+  "macbook_model": "Mac16,12",
+  "apple_silicon_chip": "Apple M4",
+  "cpu_architecture": "arm64",
+  "ram_bytes": 17179869184,
+  "macos_version": "15.7.3",
+  "clang_version": "Apple clang version 17.0.0",
+  "python_version": "3.13.5",
+  "experiment_timestamp": "2026-12-09T12:05:40.668452+00:00",
+  "git_commit": "1afdc4754caedf70d2ca706960393b677a87e86a",
+  "planned_repeats": 30
+}
