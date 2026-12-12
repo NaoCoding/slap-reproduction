@@ -1,0 +1,196 @@
+{
+ "run": 5,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15",
+ "date": "2026-12-12T12:28:15.803Z",
+ "results": [
+  {
+   "mode": "big",
+   "iters": 1000000,
+   "total_loads": 1000000,
+   "experiment": "Random",
+   "median_ms": 4,
+   "ms": [
+    5,
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    4,
+    4
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "big",
+   "iters": 1000000,
+   "total_loads": 1000000,
+   "experiment": "Striding",
+   "median_ms": 1.0000000000000142,
+   "ms": [
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1.0000000000000142,
+    2,
+    0.9999999999999858,
+    2,
+    1
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "big",
+   "iters": 1000000,
+   "total_loads": 1000000,
+   "experiment": "SA+RV",
+   "median_ms": 2,
+   "ms": [
+    2.000000000000014,
+    1.9999999999999858,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small",
+   "iters": 1000,
+   "total_loads": 1000000,
+   "experiment": "Random",
+   "median_ms": 1,
+   "ms": [
+    1,
+    2,
+    1,
+    1.0000000000000284,
+    2,
+    0.9999999999999716,
+    1,
+    1,
+    2,
+    1,
+    1
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small",
+   "iters": 1000,
+   "total_loads": 1000000,
+   "experiment": "Striding",
+   "median_ms": 0,
+   "ms": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small",
+   "iters": 1000,
+   "total_loads": 1000000,
+   "experiment": "SA+RV",
+   "median_ms": 1,
+   "ms": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small10",
+   "iters": 1000,
+   "total_loads": 10000000,
+   "experiment": "Random",
+   "median_ms": 13,
+   "ms": [
+    13,
+    12.000000000000028,
+    12.999999999999972,
+    13,
+    13,
+    13,
+    13,
+    13.000000000000057,
+    12.999999999999943,
+    13,
+    13
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small10",
+   "iters": 1000,
+   "total_loads": 10000000,
+   "experiment": "Striding",
+   "median_ms": 2,
+   "ms": [
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    3.000000000000057,
+    2,
+    2.999999999999943,
+    2
+   ],
+   "sink": 0
+  },
+  {
+   "mode": "small10",
+   "iters": 1000,
+   "total_loads": 10000000,
+   "experiment": "SA+RV",
+   "median_ms": 13,
+   "ms": [
+    12,
+    13,
+    13,
+    12,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    12
+   ],
+   "sink": 0
+  }
+ ]
+}

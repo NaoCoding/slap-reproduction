@@ -1,0 +1,5 @@
+model=Mac16,10
+chip=Apple M4
+macos=26.2 (25C56)
+clang=Apple clang version 21.0.0 (clang-2100.0.123.102)
+date_utc=2026-12-12T12:14:53Z

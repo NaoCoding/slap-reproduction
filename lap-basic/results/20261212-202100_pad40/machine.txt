@@ -1,0 +1,11 @@
+model=Mac16,10
+chip=Apple M4
+p_cores=4
+e_cores=6
+p_l1d_bytes=131072
+e_l1d_bytes=65536
+cache_line_bytes=128
+macos=26.2 (25C56)
+clang=Apple clang version 21.0.0 (clang-2100.0.123.102)
+pad_nops=40
+date_utc=2026-12-12T12:21:00Z

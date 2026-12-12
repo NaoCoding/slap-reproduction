@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>LAP WebAssembly test</title>
+<style>body{font-family:-apple-system,sans-serif;margin:2em}pre{background:#f3f3f3;padding:1em}</style>
+</head>
+<body>
+<h1>LAP WebAssembly 測試（SLAP 論文 Table 1 的方法）</h1>
+<p>Random、Striding、SA+RV 各跑 100 萬次讀取。跑完結果會存到 Mac 上，這個分頁可以直接關掉。</p>
+<pre id="log">running...
+</pre>
+<script src="lap.js"></script>
+<script>
+const out = document.getElementById("log");
+const log = (s) => { out.textContent += s + "\n"; };
+(async () => {
+  const run = Number(new URLSearchParams(location.search).get("run") || 1);
+  const bytes = await (await fetch("lap.wasm")).arrayBuffer();
+  const results = await runLap(bytes, log);
+  const body = { run, userAgent: navigator.userAgent, date: new Date().toISOString(), results };
+  await fetch("/result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  log("saved (run " + run + ")");
+  if (run < 5) setTimeout(() => { location.search = "?run=" + (run + 1); }, 1000);
+  else log("all 5 runs done");
+})();
+</script>
+</body>
+</html>

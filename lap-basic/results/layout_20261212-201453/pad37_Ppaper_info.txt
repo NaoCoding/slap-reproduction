@@ -1,0 +1,12 @@
+core=P
+timer=mach_absolute_time
+unit=ticks
+ns_per_tick=41.666667
+timer_overhead_median=1
+ghz_start=4.42
+ghz_end=4.41
+stride_bytes=32
+reps=100
+seed=1797077816
+sarv_fill=paper
+pad_nops=37

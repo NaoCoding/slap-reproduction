@@ -1,0 +1,12 @@
+core=E
+timer=mach_absolute_time
+unit=ticks
+ns_per_tick=41.666667
+timer_overhead_median=2
+ghz_start=1.09
+ghz_end=1.08
+stride_bytes=32
+reps=100
+seed=1797077705
+sarv_fill=artifact
+pad_nops=3
