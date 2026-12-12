@@ -166,3 +166,52 @@ def test_worker_cli():
         [sys.executable, "-m", "evaluation.run_benchmarks", "--worker", "sort_integers"],
         cwd=root, check=True,
     )
+
+
+def write_lap_bundle(directory, repeats=3):
+    from evaluation.common import SUITES
+
+    directory.mkdir()
+    metadata = {
+        "device_id": "ab" * 16, "session_id": "cd" * 16, "source": "synthetic",
+        "os": "Darwin", "macbook_model": "Synthetic Mac", "apple_silicon_chip": "Synthetic chip",
+        "cpu_architecture": "arm64", "ram_bytes": None, "macos_version": "0.0",
+        "clang_version": None, "python_version": "3.12.0", "git_commit": None,
+        "planned_repeats": repeats, "suite": "lap_probe",
+        "experiment_timestamp": "2000-01-01T00:00:00+00:00",
+    }
+    (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    with (directory / "raw.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(COLUMNS)
+        for name, version in SUITES["lap_probe"].items():
+            for repeat in range(1, repeats + 1):
+                writer.writerow([
+                    metadata["session_id"], metadata["device_id"], "synthetic",
+                    name, version, repeat, 1_000_000, "ns", 0, "",
+                ])
+    return directory
+
+
+def test_lap_suite_validates(tmp_path):
+    directory = write_lap_bundle(tmp_path / "lap-1")
+    rows, sessions = validate([directory])
+    assert len(rows) == 6
+    assert {row["benchmark"] for row in rows} == {"chase_stride", "chase_random"}
+
+
+def test_mixed_suites_rejected(tmp_path, synthetic_sessions):
+    lap = write_lap_bundle(tmp_path / "lap-2")
+    with pytest.raises(ValueError, match="different benchmark suites"):
+        validate([synthetic_sessions[0], lap])
+
+
+def test_probe_failure_is_preserved(tmp_path, monkeypatch):
+    metadata = collect_system_info.collect(tmp_path / "id")
+    monkeypatch.setattr(run_benchmarks, "collect", lambda path: metadata)
+    output = tmp_path / "lap-session"
+    status = run_benchmarks.run(output, tmp_path / "id", 1, "lap_probe", tmp_path / "absent")
+    assert status == 1
+    rows, _ = validate([output])
+    assert {row["benchmark"] for row in rows} == {"chase_stride", "chase_random"}
+    assert all(row["exit_status"] != 0 and row["error"].strip() for row in rows)

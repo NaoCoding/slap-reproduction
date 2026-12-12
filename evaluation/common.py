@@ -5,7 +5,13 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-BENCHMARKS = {"sort_integers": "1", "sha256_buffer": "1", "zlib_compress": "1"}
+SUITES = {
+    "python": {"sort_integers": "1", "sha256_buffer": "1", "zlib_compress": "1"},
+    "lap_probe": {"chase_stride": "1", "chase_random": "1"},
+}
+# Backward-compatible alias: the original Python workload suite.
+BENCHMARKS = SUITES["python"]
+DEFAULT_SUITE = "python"
 COLUMNS = (
     "session_id", "device_id", "source", "benchmark", "benchmark_version",
     "repeat", "duration_ns", "unit", "exit_status", "error",
@@ -30,6 +36,11 @@ def write_json(path, metadata):
 
 def valid_id(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) is not None
+
+
+def suite_of(metadata):
+    """Return the benchmark registry for a session's suite (default Python)."""
+    return SUITES[metadata.get("suite", DEFAULT_SUITE)]
 
 
 def report_error(parser, operation):

@@ -7,4 +7,9 @@ venv/
 /results/
 /result/
 
+# Compiled native probe
+experiments/lap_probe/lap_probe
+experiments/lap_probe/*.exe
+experiments/lap_probe/*.o
+
 *.DS_Store*

@@ -19,6 +19,24 @@ directory to Member C, even if some attempts failed. Keep
 `.device-id` on the original device so later sessions reuse its anonymous ID.
 Use a new output directory when recording another session.
 
+### 1b. Collect the address-predictability probe (optional, Apple Silicon)
+
+This runs the benign `lap_probe` (see `experiments/lap_probe/`) instead of the
+Python workloads. It needs a C compiler (the Xcode command-line tools on macOS).
+It is a precondition check for Load Address Prediction, **not** a reproduction
+of SLAP: a strided-faster result is also what an ordinary prefetcher produces,
+and no difference does not prove a device is unaffected.
+
+```sh
+make -C experiments/lap_probe
+python -m evaluation.run_benchmarks result-lap --suite lap_probe --repeats 30
+```
+
+`result-lap/` has the same two files and the same schema as a Python session,
+so the validate, analyze, and plot steps below work on it unchanged. Send the
+directory to Member C. Keep Python and LAP sessions in separate directories; the
+tools analyze one suite at a time.
+
 ## 2. Assemble the three sessions on the analysis computer
 
 Copy each `result/` directory into `results/` under Member C's repository root,

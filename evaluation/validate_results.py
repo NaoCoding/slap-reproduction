@@ -7,8 +7,8 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .common import BENCHMARKS, COLUMNS, HARDWARE, METADATA_FIELDS, TEXT_FIELDS
-from .common import report_error, valid_id
+from .common import COLUMNS, HARDWARE, METADATA_FIELDS, SUITES, TEXT_FIELDS
+from .common import report_error, suite_of, valid_id
 
 
 def require(condition, message):
@@ -40,10 +40,12 @@ def read_metadata(path):
     )
     repeats = data.get("planned_repeats")
     require(type(repeats) is int and repeats > 0, "invalid planned_repeats")
+    require(data.get("suite", "python") in SUITES, "unknown suite")
     return data
 
 
 def read_rows(path, metadata):
+    benchmarks = suite_of(metadata)
     seen = set()
     rows = []
     with path.open(encoding="utf-8", newline="") as stream:
@@ -57,7 +59,7 @@ def read_rows(path, metadata):
                 for key in ("session_id", "device_id", "source"):
                     require(row[key] == metadata[key], f"{key} differs from metadata")
                 name = row["benchmark"]
-                require(name in BENCHMARKS and row["benchmark_version"] == BENCHMARKS[name],
+                require(name in benchmarks and row["benchmark_version"] == benchmarks[name],
                         "unknown benchmark or unsupported version")
                 require(row["unit"] == "ns", "unit must be ns")
                 for key in ("repeat", "duration_ns", "exit_status"):
@@ -73,7 +75,7 @@ def read_rows(path, metadata):
             except ValueError as error:
                 raise ValueError(f"raw.csv line {reader.line_num}: {error}") from error
             rows.append(row)
-    require(len(rows) == len(BENCHMARKS) * metadata["planned_repeats"],
+    require(len(rows) == len(benchmarks) * metadata["planned_repeats"],
             "missing benchmark attempts")
     return rows
 
@@ -83,6 +85,7 @@ def validate(directories):
     sessions = {}
     hardware = {}
     sources = set()
+    suites = set()
     for directory in directories:
         try:
             metadata = read_metadata(directory / "metadata.json")
@@ -91,6 +94,8 @@ def validate(directories):
             source = metadata["source"]
             sources.add(source)
             require(len(sources) == 1, "analyze synthetic and measured sessions separately")
+            suites.add(metadata.get("suite", "python"))
+            require(len(suites) == 1, "analyze different benchmark suites separately")
             device = metadata["device_id"]
             known = hardware.setdefault(device, {})
             for key in (*HARDWARE, "os"):

@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from .analyze import groups, summarize
-from .common import BENCHMARKS, report_error
+from .common import report_error
 from .validate_results import validate
 
 PLOTS = ("box", "distribution", "median", "variability", "confidence_interval")
@@ -19,7 +19,7 @@ def plot_sessions(directories, output):
     buckets = groups(rows)
     summaries = list(summarize(rows, sessions))
     output.mkdir(parents=True)
-    for benchmark in BENCHMARKS:
+    for benchmark in sorted({row["benchmark"] for row in rows}):
         attempts = [items for key, items in buckets if key[0] == benchmark]
         stats = [item for item in summaries if item["benchmark"] == benchmark]
         source = stats[0]["source"]
