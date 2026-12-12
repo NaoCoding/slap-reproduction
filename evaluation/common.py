@@ -8,7 +8,18 @@ from pathlib import Path
 SUITES = {
     "python": {"sort_integers": "1", "sha256_buffer": "1", "zlib_compress": "1"},
     "lap_probe": {"chase_stride": "1", "chase_random": "1"},
+    # Characterization of the same probe; see experiments/lap_probe/README.md.
+    "lap_char": {
+        **{f"l1_{dep}_{order}": "1" for dep in ("dep", "indep") for order in ("stride", "random")},
+        **{f"train_k{k}": "1" for k in (1, 2, 4, 8, 16, 32, 64)},
+        **{f"sweep_s{s}_{order}": "1" for s in (64, 1024, 4096, 16384, 65536)
+           for order in ("stride", "random")},
+    },
 }
+# Suites measured by the native probe rather than Python workers.
+PROBE_SUITES = ("lap_probe", "lap_char")
+# Benchmark name -> probe argument where they differ.
+PROBE_ARGS = {"chase_stride": "stride", "chase_random": "random"}
 # Backward-compatible alias: the original Python workload suite.
 BENCHMARKS = SUITES["python"]
 DEFAULT_SUITE = "python"

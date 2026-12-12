@@ -168,23 +168,23 @@ def test_worker_cli():
     )
 
 
-def write_lap_bundle(directory, repeats=3):
+def write_lap_bundle(directory, repeats=3, suite="lap_probe", session_id="cd" * 16):
     from evaluation.common import SUITES
 
     directory.mkdir()
     metadata = {
-        "device_id": "ab" * 16, "session_id": "cd" * 16, "source": "synthetic",
+        "device_id": "ab" * 16, "session_id": session_id, "source": "synthetic",
         "os": "Darwin", "macbook_model": "Synthetic Mac", "apple_silicon_chip": "Synthetic chip",
         "cpu_architecture": "arm64", "ram_bytes": None, "macos_version": "0.0",
         "clang_version": None, "python_version": "3.12.0", "git_commit": None,
-        "planned_repeats": repeats, "suite": "lap_probe",
+        "planned_repeats": repeats, "suite": suite,
         "experiment_timestamp": "2000-01-01T00:00:00+00:00",
     }
     (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
     with (directory / "raw.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(COLUMNS)
-        for name, version in SUITES["lap_probe"].items():
+        for name, version in SUITES[suite].items():
             for repeat in range(1, repeats + 1):
                 writer.writerow([
                     metadata["session_id"], metadata["device_id"], "synthetic",
@@ -215,3 +215,28 @@ def test_probe_failure_is_preserved(tmp_path, monkeypatch):
     rows, _ = validate([output])
     assert {row["benchmark"] for row in rows} == {"chase_stride", "chase_random"}
     assert all(row["exit_status"] != 0 and row["error"].strip() for row in rows)
+
+
+def test_lap_char_suite_validates(tmp_path):
+    from evaluation.common import SUITES
+
+    directory = write_lap_bundle(tmp_path / "char-1", suite="lap_char")
+    rows, _ = validate([directory])
+    names = {row["benchmark"] for row in rows}
+    assert names == set(SUITES["lap_char"])
+    assert {"l1_dep_random", "l1_indep_stride", "train_k64", "sweep_s16384_stride"} <= names
+    with pytest.raises(ValueError, match="different benchmark suites"):
+        validate([directory, write_lap_bundle(tmp_path / "lap-3", session_id="ef" * 16)])
+
+
+def test_lap_char_probe_arguments(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command[1])
+        return subprocess.CompletedProcess(command, 0, b"1234\n", b"")
+
+    monkeypatch.setattr(run_benchmarks.subprocess, "run", fake_run)
+    assert run_benchmarks.measure_probe(tmp_path / "probe", "chase_random") == (1234, 0, "")
+    assert run_benchmarks.measure_probe(tmp_path / "probe", "train_k8") == (1234, 0, "")
+    assert calls == ["random", "train_k8"]

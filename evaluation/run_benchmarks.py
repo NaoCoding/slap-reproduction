@@ -11,7 +11,9 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from .collect_system_info import collect
-from .common import COLUMNS, DEFAULT_SUITE, SUITES, report_error, write_json
+from .common import (
+    COLUMNS, DEFAULT_SUITE, PROBE_ARGS, PROBE_SUITES, SUITES, report_error, write_json,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_PROBE = REPO / "experiments" / "lap_probe" / "lap_probe"
@@ -54,7 +56,7 @@ def measure(name):
 
 
 def measure_probe(binary, name):
-    pattern = "random" if name.endswith("random") else "stride"
+    pattern = PROBE_ARGS.get(name, name)
     start = perf_counter_ns()
     try:
         result = subprocess.run(
@@ -94,7 +96,7 @@ def run(output, id_file, repeats, suite=DEFAULT_SUITE, probe_bin=None):
         writer.writerow(COLUMNS)
         for repeat in range(1, repeats + 1):
             for name, version in benchmarks.items():
-                if suite == "lap_probe":
+                if suite in PROBE_SUITES:
                     duration, status, error = measure_probe(probe_bin, name)
                 else:
                     duration, status, error = measure(name)

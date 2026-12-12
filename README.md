@@ -37,6 +37,20 @@ so the validate, analyze, and plot steps below work on it unchanged. Send the
 directory to Member C. Keep Python and LAP sessions in separate directories; the
 tools analyze one suite at a time.
 
+### 1c. Collect the LAP characterization suite (optional, Apple Silicon)
+
+This runs 25 probe modes: an L1 load-to-use test, dependent vs independent loads,
+a training/recovery series, and a stride sweep across page boundaries. See
+`experiments/lap_probe/README.md` for how to read each one.
+
+```sh
+make -C experiments/lap_probe
+python -m evaluation.run_benchmarks result-char --suite lap_char --repeats 30
+```
+
+Send `result-char/` as its own session directory. The same limits apply: the
+results can be consistent with LAP but never prove it.
+
 ## 2. Assemble the three sessions on the analysis computer
 
 Copy each `result/` directory into `results/` under Member C's repository root,
