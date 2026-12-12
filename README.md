@@ -39,7 +39,7 @@ tools analyze one suite at a time.
 
 ### 1c. Collect the LAP characterization suite (optional, Apple Silicon)
 
-This runs 25 probe modes: an L1 load-to-use test, dependent vs independent loads,
+This runs 21 probe modes: an L1 load-to-use test, dependent vs independent loads,
 a training/recovery series, and a stride sweep across page boundaries. See
 `experiments/lap_probe/README.md` for how to read each one.
 

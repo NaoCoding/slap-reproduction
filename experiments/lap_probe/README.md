@@ -25,7 +25,7 @@ instructions, no disabled SIP, no attack. It only reads its own memory.
 
 ## Characterization suite (`lap_char`)
 
-`--suite lap_char` runs 25 modes of the same binary. Each mode times
+`--suite lap_char` runs 21 modes of the same binary. Each mode times
 4,194,304 loads, so **per-load ns = `duration_ns` / 4,194,304** for every
 `lap_char` benchmark. Each test asks whether the timing has a shape that a load
 address predictor would produce and an ordinary prefetcher would not.

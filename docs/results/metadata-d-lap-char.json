@@ -1,0 +1,17 @@
+{
+  "device_id": "9a1cebb1dcc34b93916de8e43a60b3d8",
+  "session_id": "9f0f5dc417574ed481532d6fbe67c899",
+  "source": "measured",
+  "os": "Windows",
+  "macbook_model": null,
+  "apple_silicon_chip": null,
+  "cpu_architecture": "AMD64",
+  "ram_bytes": null,
+  "macos_version": null,
+  "clang_version": null,
+  "python_version": "3.12.1",
+  "experiment_timestamp": "2026-12-12T03:39:06.904405+00:00",
+  "git_commit": "61645339d2309bfcb85b475605b637c6bdfad235",
+  "planned_repeats": 30,
+  "suite": "lap_char"
+}
