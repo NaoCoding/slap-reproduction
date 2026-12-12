@@ -16,7 +16,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-LOAD = re.compile(r"^([0-9a-f]+)\s+ldr\s+w\d+, \[x\d+, x\d+, lsl #2\]")
+# Indexed 32-bit array load: otool on ARM64 (macOS) or objdump on x86-64 (Windows).
+LOADS = (
+    re.compile(r"^([0-9a-f]+)\s+ldr\s+w\d+, \[x\d+, x\d+, lsl #2\]"),
+    # gcc turns min() in SA+RV into cmp + cmov, so the cmov load is the one counted
+    re.compile(r"^\s*([0-9a-f]+):\s.*\s(?:mov|cmov\w+)\s+(?:0x[0-9a-f]+)?\(%\w+,%\w+,4\),%e\w+"),
+)
 
 
 def medians(path):
@@ -29,8 +34,8 @@ def medians(path):
 
 def timed_loads(path):
     # 6 loads in order: Random dry/timed, Striding dry/timed, SA+RV dry/timed
-    addrs = [int(m.group(1), 16) for line in path.read_text().splitlines()
-             if (m := LOAD.match(line))]
+    addrs = [int(m.group(1), 16) for line in path.read_text(encoding="utf-8").splitlines()
+             for pattern in LOADS if (m := pattern.match(line))]
     if len(addrs) != 6:
         return None
     return {"Random": addrs[1], "Striding": addrs[3], "SA+RV": addrs[5]}
@@ -39,9 +44,10 @@ def timed_loads(path):
 def main():
     folder = Path(sys.argv[1])
     rows = []
-    for otool in sorted(folder.glob("pad*_otool.txt")):
-        n = otool.name[3:5]
-        loads = timed_loads(otool)
+    for p_csv in sorted(folder.glob("pad??_P.csv")):
+        n = p_csv.name[3:5]
+        disasm = [folder / f"pad{n}_{tool}.txt" for tool in ("otool", "objdump")]
+        loads = next((timed_loads(d) for d in disasm if d.exists()), None)
         p = medians(folder / f"pad{n}_P.csv")
         pp = medians(folder / f"pad{n}_Ppaper.csv")
         e = medians(folder / f"pad{n}_E.csv")

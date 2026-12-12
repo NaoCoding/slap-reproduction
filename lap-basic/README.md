@@ -1,6 +1,6 @@
 # LAP 基礎量測（SLAP 論文 Section 4.1–4.2）
 
-這個資料夾是 4.1、4.2 的實驗程式，還有 LAP 跟 prefetcher 的對照實驗，大家可以在自己的 Mac 上用同一套跑。
+這個資料夾是 4.1、4.2 的實驗程式，還有 LAP 跟 prefetcher 的對照實驗，大家可以在自己的 Mac 或 Windows 電腦上用同一套跑。
 
 程式改自官方 artifact 的 `slap/raw-loop.c`（https://github.com/slap-flop/slap-artifacts）。
 官方版本要先換掉 macOS 的 kernel 才能讀 CPU 週期和指定 CPU 核心，我們的電腦不能這樣改，所以改成不用動系統的版本。
@@ -23,9 +23,11 @@
 
 ## 需要的東西
 
-- Apple Silicon 的 Mac（論文說 M2 以後才有 LAP）
-- Xcode 指令列工具（要有 `clang`），沒有的話先跑 `xcode-select --install`
-- 畫圖要 Python 和 matplotlib（可以在別台電腦畫）
+- Python 3（執行 `run.py`）；畫圖另外要 matplotlib
+- C 編譯器：
+  - macOS：Xcode 指令列工具（`clang`），沒有的話先跑 `xcode-select --install`
+  - Windows：MinGW-w64 的 `gcc` 或 LLVM 的 `clang`，要加進 PATH（或設定 `CC`）。不支援 Visual Studio 的 `cl.exe`
+- 論文說 M2 以後的 Apple Silicon 才有 LAP；Windows 和 Intel、AMD 的電腦是對照組
 
 ## 檔案
 
@@ -33,9 +35,9 @@
 | --- | --- |
 | lap_basic.c | 4.1、4.2 的三個實驗 |
 | lap_mem.c | 對照用：一條隨機走遍整個陣列的鏈，量真正的記憶體延遲 |
-| run.sh | 編譯 lap_basic，P 核、E 核各跑 10～1000 次 |
-| run_layout.sh | 把程式往後移 0～63 個指令，各跑一次（看程式位置的影響） |
-| run_size.sh | 陣列從 32 KB 加大到 32 MB（LAP 跟 prefetcher 的對照） |
+| lap_platform.h | macOS 和 Windows 不一樣的部分（計時、選核心、配置記憶體、亂數） |
+| run.py | 編譯並執行三種實驗：`basic`、`layout`、`size`，macOS 和 Windows 都能用 |
+| run.sh、run_layout.sh、run_size.sh | 舊的指令，現在會直接呼叫 run.py |
 | plot.py | 畫 run.sh 的結果 |
 | analyze_layout.py | 整理 run_layout.sh 的結果 |
 | tools/replay_random.c | 用亂數種子重建某一次的 Random 陣列，看鏈走到哪裡 |
@@ -43,16 +45,20 @@
 
 ## 跑法
 
-先關掉其他 App、接上電源，然後在這個資料夾裡跑：
+先關掉其他 App、接上電源，然後在這個資料夾裡跑（`--device` 填自己的裝置代號，a、b、c、d）：
 
 ```sh
-sh run.sh
+python3 run.py basic --device a          # macOS
+python run.py basic --device d           # Windows（PowerShell 或命令提示字元）
 ```
 
-- 沒有 sudo：用系統時鐘計時（一格約 41.7 ns）。
-- `sudo sh run.sh`：改用 macOS 的 kperf 數 CPU 週期，跟論文一樣。我們的 M4 沒有用 sudo，P 核時脈一直固定在 4.41 GHz，所以用時鐘就夠了。
-- 跑完大約幾秒，結果放在 `results/<日期-時間>_pad0/`。
-- `PAD=40 sh run.sh`：程式前面多放 40 個 nop 再跑（原因看下面「要注意的事」）。
+- 結果放在 `results/device-<代號>/<日期-時間>_pad0/`，不同裝置的結果不會混在一起。
+- macOS 沒有 sudo：用系統時鐘計時（一格約 41.7 ns）。
+- macOS 用 `sudo python3 run.py basic --device a`：改用 kperf 數 CPU 週期，跟論文一樣。我們的 M4 沒有用 sudo，P 核時脈一直固定在 4.41 GHz，所以用時鐘就夠了。
+- Windows（x86-64）：用 rdtsc 計時，開始時跟 QueryPerformanceCounter 校正 50 ms 換算成 ns（一格約 0.4 ns）。ARM 的 Windows 用 QueryPerformanceCounter。
+- 跑完大約幾秒。
+- `--pad 40`：程式前面多放 40 個 nop 再跑（原因看下面「要注意的事」）。
+- 舊的 `LAP_DEVICE=a sh run.sh`、`PAD=40 LAP_DEVICE=a sh run.sh` 在 macOS 上還是可以用。
 
 直接執行程式可以改參數：
 
@@ -65,16 +71,29 @@ sh run.sh
 其他實驗：
 
 ```sh
-sh run_layout.sh                              # 約 3 分鐘
-python analyze_layout.py results/layout_<日期>
-sh run_size.sh                                # 約 15 分鐘
+python3 run.py layout --device a                            # 約 3 分鐘
+python3 analyze_layout.py results/device-a/layout_<日期>
+python3 run.py size --device a                              # 約 15 分鐘
 ```
 
-換別台 Mac 跑的話，變快的 PAD 可能跟我們的 M4 不一樣，建議先跑 run_layout.sh，用 analyze_layout.py 看哪幾個 PAD 的 Striding、SA+RV 會變快，再用 `PAD=<那個數字> sh run.sh` 跑完整的 10～1000 次。
+換別台 Mac 跑的話，變快的 PAD 可能跟我們的 M4 不一樣，建議先跑 `layout`，用 analyze_layout.py 看哪幾個 PAD 的 Striding、SA+RV 會變快，再用 `python3 run.py basic --device <代號> --pad <那個數字>` 跑完整的 10～1000 次。
 
 WebAssembly 版：在 `wasm/` 裡跑 `python3 server.py`，用瀏覽器開 http://127.0.0.1:8765/ ，頁面會自己重跑 5 次，結果存在 `results/`。`lap.wasm` 是 `python gen_wasm.py` 產生的，不用裝編譯器。
 
-Windows 只能跑 WebAssembly 版，上面的 C 程式用到 macOS 才有的功能（mach_absolute_time、QoS、kperf、sysctl、otool），在 Windows 編不起來。Windows 上用 Chrome 或 Edge 開上面的網址就可以，或是裝 Node.js 後在 `wasm/` 裡跑 `node test_node.js`，結果會直接印在畫面上。論文只測了 Apple 的 CPU，Intel、AMD 的結果可以拿來跟 Mac 比較。
+Windows 也可以跑 WebAssembly 版：用 Chrome 或 Edge 開上面的網址，或是裝 Node.js 後在 `wasm/` 裡跑 `node test_node.js`。論文只測了 Apple 的 CPU，Intel、AMD 的結果可以拿來跟 Mac 比較。
+
+### macOS 和 Windows 不一樣的地方
+
+| 項目 | macOS | Windows |
+| --- | --- | --- |
+| 計時 | kperf（sudo）或 mach_absolute_time | rdtsc（x86-64）或 QueryPerformanceCounter（ARM64） |
+| 選 P 核／E 核 | QoS：USER_INTERACTIVE／BACKGROUND，E 核一定跑在 E 核 | P：最高優先權、關閉省電節流；E：最低優先權、開 EcoQoS。Windows 只會「偏好」E 核，不保證；沒有 E 核的 CPU（例如 i5-12400F）兩個結果會一樣 |
+| 機器資訊 | sysctl、sw_vers | 登錄檔的 CPU 名稱、Win32_ComputerSystem |
+| 反組譯 | otool（`*_otool.txt`） | 有 objdump 才會存（`*_objdump.txt`），MinGW 有附 |
+| nop 大小 | 4 bytes | 1 byte，而且 gcc 會把迴圈對齊到 16 bytes，所以很多 PAD 的位址一樣 |
+| SA+RV 的讀取 | clang：一個 `ldr` | gcc：`cmp` 和 `cmov` 各讀一次同一個位址 |
+
+info 檔裡的 `core_select` 會寫實際用了哪一種選核心方式。
 
 ## 我們在 M4 上的結果（Mac mini，macOS 26.2）
 
@@ -88,7 +107,7 @@ Windows 只能跑 WebAssembly 版，上面的 C 程式用到 macOS 才有的功�
 
 ## 要注意的事
 
-1. **程式的位置會影響結果。** 同一份程式只要前面多幾個指令，迴圈的位址就變了，結果可能從「Striding 跟 Random 一樣」變成「快 5 倍」。Striding 和 SA+RV 變快的位置也不一樣，所以 4.1 和 4.2 的資料是用不同的 PAD。重跑同一個執行檔結果完全一樣，所以不是雜訊。跟別人比的時候要用同一個執行檔，並記下是哪一個（run.sh 會把 `otool` 反組譯存成 otool.txt）。我們一開始兩次編譯結果不同的資料在 `results/*_build1`、`*_build2` 和 `repeat_check/`。
+1. **程式的位置會影響結果。** 同一份程式只要前面多幾個指令，迴圈的位址就變了，結果可能從「Striding 跟 Random 一樣」變成「快 5 倍」。Striding 和 SA+RV 變快的位置也不一樣，所以 4.1 和 4.2 的資料是用不同的 PAD。重跑同一個執行檔結果完全一樣，所以不是雜訊。跟別人比的時候要用同一個執行檔，並記下是哪一個（run.py 會把反組譯存成 `*_otool.txt` 或 `*_objdump.txt`）。我們一開始兩次編譯結果不同的資料在 `results/device-a/*_build1`、`*_build2` 和 `repeat_check/`。
 2. **E 核的時脈會跳。** 用 BACKGROUND 跑時 E 核大多在 1.08 GHz，但偶爾會在執行中升到 1.4～2 GHz，時間就會變短。info 檔裡的 ghz_start、ghz_end 可以看出來；run_size.sh 每個大小跑 3 次再取中位數就是為了這個。
 3. **Random 的鏈有時會繞進很短的迴圈。** Random 是隨便填 index，照著讀下去很快就會回到讀過的格子，所以陣列再大，實際只會碰到幾千格。如果剛好碰到 `ptr[x] == x`，之後就一直讀同一格，位址固定，已經不算隨機（LAP 也可能猜得到）。我們的 PAD=40 資料在 110 次時就是這樣，那一點比較快；270 次也碰到了但沒有變快，原因還不確定。可以用 tools/replay_random.c 驗證。要量真正的記憶體延遲要用 lap_mem。
 
@@ -96,15 +115,17 @@ Windows 只能跑 WebAssembly 版，上面的 C 程式用到 macOS 才有的功�
 
 | 檔案 | 內容 |
 | --- | --- |
-| machine.txt | 機型、晶片、核心數、快取大小、macOS 和 clang 版本、PAD |
+| machine.txt | 裝置代號、機型、晶片、核心數、快取大小、系統和編譯器版本、PAD |
 | P.csv、E.csv | 每一次量測：core, iters, experiment, rep, value |
-| P_info.txt、E_info.txt | 計時方式、單位、計時本身的成本、量到的時脈（P 核 4 GHz 以上，E 核比較低，可以確認真的跑在那種核心上）、亂數種子 |
-| otool.txt | 執行檔的反組譯，可以查每個迴圈的位址 |
+| P_info.txt、E_info.txt | 選核心的方式、計時方式、單位、計時本身的成本、量到的時脈（P 核 4 GHz 以上，E 核比較低，可以確認真的跑在那種核心上）、亂數種子 |
+| lap_basic_otool.txt 或 lap_basic_objdump.txt | 執行檔的反組譯，可以查每個迴圈的位址 |
+
+`results/device-a/` 是組員 A 的 M4 原始結果（說明在 `results/device-a/README.md`），那時還是用舊的 run.sh，所以檔名是 `otool.txt`。
 
 ## 畫圖
 
 ```sh
-python plot.py results/<日期-時間>
+python plot.py results/device-a/<日期-時間>
 ```
 
 會產生 `fig_4_1.png`（P 核和 E 核的 Striding 跟 Random）和 `fig_4_2.png`（P 核的 SA+RV 跟 Random），格式照論文的 Figure 3 和 Figure 5，時間一律用 ns。

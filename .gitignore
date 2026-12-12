@@ -13,3 +13,9 @@ experiments/lap_probe/*.exe
 experiments/lap_probe/*.o
 
 *.DS_Store*
+
+# lap-basic: binaries built by run.py
+lap-basic/results/**/bin/
+lap-basic/lap_basic
+lap-basic/lap_mem
+lap-basic/*.exe
