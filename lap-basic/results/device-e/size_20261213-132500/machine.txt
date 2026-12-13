@@ -1,0 +1,14 @@
+model=Mac17,2
+chip=Apple M5
+p_cores=4
+e_cores=6
+p_l1d_bytes=131072
+e_l1d_bytes=65536
+p_l2_bytes=16777216
+e_l2_bytes=6291456
+cache_line_bytes=128
+macos=26.5.1 (25F80)
+arch=arm64
+compiler=Apple clang version 21.0.0 (clang-2100.1.1.101)
+device=e
+date_utc=2026-12-13T05:25:00Z
