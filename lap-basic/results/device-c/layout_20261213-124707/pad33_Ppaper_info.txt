@@ -1,0 +1,13 @@
+core=P
+core_select=qos_user_interactive
+timer=mach_absolute_time
+unit=ticks
+ns_per_tick=41.666667
+timer_overhead_median=0
+ghz_start=4.60
+ghz_end=4.60
+stride_bytes=32
+reps=100
+seed=1797137337
+sarv_fill=paper
+pad_nops=33
