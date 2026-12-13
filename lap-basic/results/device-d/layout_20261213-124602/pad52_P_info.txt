@@ -1,0 +1,13 @@
+core=P
+core_select=priority_highest+throttling_off
+timer=rdtsc
+unit=ticks
+ns_per_tick=0.400642
+timer_overhead_median=43
+ghz_start=4.36
+ghz_end=4.31
+stride_bytes=32
+reps=100
+seed=1797137271
+sarv_fill=artifact
+pad_nops=52

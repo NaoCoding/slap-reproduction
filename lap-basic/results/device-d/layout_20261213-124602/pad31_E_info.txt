@@ -1,0 +1,13 @@
+core=E
+core_select=priority_lowest+ecoqos
+timer=rdtsc
+unit=ticks
+ns_per_tick=0.400642
+timer_overhead_median=45
+ghz_start=4.19
+ghz_end=4.35
+stride_bytes=32
+reps=100
+seed=1797137229
+sarv_fill=artifact
+pad_nops=31

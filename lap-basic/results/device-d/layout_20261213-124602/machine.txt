@@ -1,0 +1,8 @@
+chip=12th Gen Intel(R) Core(TM) i5-12400F
+model=MS-7D48
+logical_cpus=12
+windows=10 (10.0.19045)
+arch=AMD64
+compiler=gcc (x86_64-posix-seh-rev0, Built by MinGW-W64 project) 8.1.0
+device=d
+date_utc=2026-12-13T04:46:03Z
